@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lazx/lazx.dart';
@@ -17,8 +19,38 @@ class FreeformInput extends StatefulWidget {
 
 class _FreeformInputState extends State<FreeformInput> {
   bool _hasText = false;
+  late final TextEditingController _controller;
+  StreamSubscription<String>? _freeformSub;
 
   HomeViewModel get vm => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: vm.freeformQuery.value);
+    _hasText = vm.freeformQuery.value.trim().isNotEmpty;
+
+    // Sync external updates (e.g. clear after generation) → controller
+    _freeformSub = vm.freeformQuery.stream.listen((value) {
+      if (_controller.text != value) {
+        _controller.text = value;
+        _controller.selection = TextSelection.fromPosition(
+          TextPosition(offset: value.length),
+        );
+      }
+      final hasText = value.trim().isNotEmpty;
+      if (hasText != _hasText) {
+        setState(() => _hasText = hasText);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _freeformSub?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
 
   void _onChanged(String value) {
     final hasText = value.trim().isNotEmpty;
@@ -37,6 +69,7 @@ class _FreeformInputState extends State<FreeformInput> {
         children: [
           Expanded(
             child: TextField(
+              controller: _controller,
               onChanged: _onChanged,
               minLines: 2,
               maxLines: 3,

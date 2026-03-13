@@ -1,6 +1,7 @@
 import 'package:lazx/lazx.dart';
 import 'package:rankt/app.dart';
 import 'package:rankt/shared/models/category.dart';
+import 'package:rankt/shared/models/ranking.dart';
 import 'package:rankt/shared/services/openai_service.dart';
 import 'package:rankt/shared/utils/logger.dart';
 
@@ -28,6 +29,7 @@ class HomeViewModel extends LazxViewModel with LazxExecutor {
   final criteria = LazxData<String>('');
   final freeformQuery = LazxData<String>('');
   final generationSource = LazxData<GenerationSource>(GenerationSource.none);
+  final lastResult = LazxData<Ranking?>(null);
 
   @override
   List<LazxDisposable> get props => [
@@ -36,6 +38,7 @@ class HomeViewModel extends LazxViewModel with LazxExecutor {
         criteria,
         freeformQuery,
         generationSource,
+        lastResult,
         ...executorProps,
       ];
 
@@ -103,6 +106,8 @@ class HomeViewModel extends LazxViewModel with LazxExecutor {
     if (result != null) {
       historyManager.saveRanking(result);
       AppLogger.home.info('Result: "${result.title}" — ${result.items.length} items');
+      criteria.push('');
+      lastResult.push(result);
     }
     generationSource.push(GenerationSource.none);
   }
@@ -120,6 +125,8 @@ class HomeViewModel extends LazxViewModel with LazxExecutor {
     if (result != null) {
       historyManager.saveRanking(result);
       AppLogger.home.info('Result: "${result.title}" — ${result.items.length} items');
+      freeformQuery.push('');
+      lastResult.push(result);
     }
     generationSource.push(GenerationSource.none);
   }

@@ -60,8 +60,10 @@ flutter test        # Run tests
 |---------|---------|
 | `lazx` | State management (custom MVVM library) |
 | `google_fonts` | Montserrat typography |
-
-_More dependencies will be added as features are implemented._
+| `flutter_dotenv` | Environment variables (.env) |
+| `hive` / `hive_flutter` | Local storage for ranking history |
+| `dart_openai` | OpenAI API — structured JSON ranking generation |
+| `url_launcher` | External links (Search on Google) |
 
 ## 🏗️ Architecture
 
@@ -77,7 +79,8 @@ lib/
 ├── app.dart               # LazxApp — registers managers, theme, routes
 ├── features/
 │   ├── home/              # Query screen — prompt builder + free-form input
-│   └── ranking/           # Result screen — ranked list with cards
+│   ├── ranking/           # Result screen — ranked list with cards + item detail sheet
+│   └── history/           # History bottom sheet — browse & revisit past rankings
 ├── shared/
 │   ├── models/            # Ranking, RankItem, RankCategory
 │   ├── services/          # OpenAI, ImageResolver, Storage
@@ -96,6 +99,12 @@ Feature-based folders keep related files close. When working on the ranking scre
 ## 🧠 Progress
 
 1. **Project Setup** — Lazx architecture, theme system (Montserrat, custom color palette), routing, folder structure.
+2. **Models** — `RankCategory` enum, `RankItem` and `Ranking` models with Hive adapters for local persistence.
+3. **OpenAI Service** — Structured JSON generation with `gpt-4o-mini`, system prompt, response parsing, error handling.
+4. **Home Screen** — Prompt builder (category + count + criteria dropdowns, generate button), free-form input, suggestion chips with haptic feedback, history button.
+5. **Ranking Result Screen** — Ranked card list with staggered slide-in animations, top-3 gold styling, back + share top bar.
+6. **History** — `HistoryManager` with Hive CRUD, draggable bottom sheet (reactive list, empty state, clear all with confirmation), relative date formatting.
+7. **Item Detail Bottom Sheet** — Tap any rank card to see full details: large image placeholder with rank badge, title + category pill, metadata pills with contextual icons, full description ("THE RANKT TAKE"), "Search on Google" button via `url_launcher`.
 
 ## 💭 Thought Process
 

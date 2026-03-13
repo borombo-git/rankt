@@ -39,8 +39,9 @@ class HistoryBottomSheet extends StatelessWidget {
   }
 
   /// Shows the history bottom sheet from the given [context].
-  static void show(BuildContext context) {
-    showModalBottomSheet(
+  /// Returns the tapped [Ranking] or null if dismissed.
+  static Future<Ranking?> show(BuildContext context) {
+    return showModalBottomSheet<Ranking>(
       context: context,
       isScrollControlled: true,
       isDismissible: true,
@@ -133,7 +134,11 @@ class HistoryBottomSheet extends StatelessWidget {
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: AppSpacing.md),
                       itemBuilder: (context, index) {
-                        return HistoryRankingCard(ranking: rankings[index]);
+                        return HistoryRankingCard(
+                          ranking: rankings[index],
+                          onTap: () =>
+                              Navigator.pop(context, rankings[index]),
+                        );
                       },
                     );
                   },
