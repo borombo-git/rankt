@@ -1,15 +1,35 @@
+import 'package:hive/hive.dart';
+
+part 'rank_item.g.dart';
+
 /// A single ranked item within a [Ranking].
-class RankItem {
+@HiveType(typeId: 1)
+class RankItem extends HiveObject {
+  @HiveField(0)
   final int rank;
+
+  @HiveField(1)
   final String name;
+
+  @HiveField(2)
   final String description;
+
+  @HiveField(3)
   final double? rating;
+
+  @HiveField(4)
   final String? imageQuery;
+
+  @HiveField(5)
   final String? imageUrl;
+
+  @HiveField(6)
   final List<String> tags;
+
+  @HiveField(7)
   final Map<String, String> metadata;
 
-  const RankItem({
+  RankItem({
     required this.rank,
     required this.name,
     required this.description,

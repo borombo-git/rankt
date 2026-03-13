@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lazx/lazx.dart';
+import 'package:rankt/features/history/history_bottom_sheet.dart';
 import 'package:rankt/features/home/home_view_model.dart';
 import 'package:rankt/features/home/widgets/freeform_input.dart';
 import 'package:rankt/features/home/widgets/home_top_bar.dart';
@@ -23,7 +24,7 @@ class HomeView extends LazxView<HomeViewModel> {
 
               // Top bar — logo + history
               HomeTopBar(onHistoryTap: () {
-                // TODO: open history bottom sheet
+                HistoryBottomSheet.show(context);
               }),
               const SizedBox(height: AppSpacing.xxl),
 

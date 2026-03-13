@@ -1,16 +1,31 @@
+import 'package:hive/hive.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/models/rank_item.dart';
 
+part 'ranking.g.dart';
+
 /// A complete ranking result with title, items, and metadata.
-class Ranking {
+@HiveType(typeId: 2)
+class Ranking extends HiveObject {
+  @HiveField(0)
   final String id;
+
+  @HiveField(1)
   final String title;
+
+  @HiveField(2)
   final RankCategory category;
+
+  @HiveField(3)
   final List<RankItem> items;
+
+  @HiveField(4)
   final String query;
+
+  @HiveField(5)
   final DateTime date;
 
-  const Ranking({
+  Ranking({
     required this.id,
     required this.title,
     required this.category,
