@@ -59,14 +59,13 @@ class HistoryBottomSheet extends StatelessWidget {
       minChildSize: 0.4,
       maxChildSize: 0.9,
       builder: (context, scrollController) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppRadius.xl),
-            ),
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
           ),
-          child: Column(
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            body: Column(
             children: [
               // Drag handle
               Padding(
@@ -134,10 +133,55 @@ class HistoryBottomSheet extends StatelessWidget {
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: AppSpacing.md),
                       itemBuilder: (context, index) {
-                        return HistoryRankingCard(
-                          ranking: rankings[index],
-                          onTap: () =>
-                              Navigator.pop(context, rankings[index]),
+                        final ranking = rankings[index];
+                        return Dismissible(
+                          key: ValueKey(ranking.id),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: AppSpacing.xl),
+                            decoration: BoxDecoration(
+                              color: AppColors.error,
+                              borderRadius: AppRadius.mdBorder,
+                            ),
+                            child: const Icon(
+                              Icons.delete_rounded,
+                              color: Colors.white,
+                            ),
+                          ),
+                          onDismissed: (_) {
+                            historyManager.deleteRanking(ranking.id);
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: _UndoSnackBarContent(
+                                    onUndo: () {
+                                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                      historyManager.saveRanking(ranking);
+                                    },
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: AppColors.primaryDark,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadius.mdBorder,
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  margin: const EdgeInsets.fromLTRB(
+                                    AppSpacing.lg,
+                                    0,
+                                    AppSpacing.lg,
+                                    AppSpacing.lg,
+                                  ),
+                                  duration: const Duration(seconds: 4),
+                                ),
+                              );
+                          },
+                          child: HistoryRankingCard(
+                            ranking: ranking,
+                            onTap: () =>
+                                Navigator.pop(context, ranking),
+                          ),
                         );
                       },
                     );
@@ -146,8 +190,98 @@ class HistoryBottomSheet extends StatelessWidget {
               ),
             ],
           ),
+          ),
         );
       },
+    );
+  }
+}
+
+class _UndoSnackBarContent extends StatefulWidget {
+  final VoidCallback onUndo;
+
+  const _UndoSnackBarContent({required this.onUndo});
+
+  @override
+  State<_UndoSnackBarContent> createState() => _UndoSnackBarContentState();
+}
+
+class _UndoSnackBarContentState extends State<_UndoSnackBarContent>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Ranking deleted',
+                  style: AppTypography.custom(
+                    size: 14,
+                    weight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: widget.onUndo,
+                child: Text(
+                  'Undo',
+                  style: AppTypography.custom(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: AppColors.accent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(AppRadius.md),
+          ),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              return LinearProgressIndicator(
+                value: 1.0 - _controller.value,
+                minHeight: 3,
+                backgroundColor: Colors.transparent,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.accent.withValues(alpha: 0.7),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
