@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lazx/lazx.dart';
+import 'package:rankt/features/home/home_view_model.dart';
 import 'package:rankt/shared/theme/app_theme.dart';
 
-class FreeformInput extends StatefulWidget {
-  final ValueChanged<String> onChanged;
-  final VoidCallback onSend;
+const _loaderSize = 24.0;
 
-  const FreeformInput({
-    super.key,
-    required this.onChanged,
-    required this.onSend,
-  });
+class FreeformInput extends StatefulWidget {
+  final HomeViewModel viewModel;
+
+  const FreeformInput({super.key, required this.viewModel});
 
   @override
   State<FreeformInput> createState() => _FreeformInputState();
@@ -19,12 +18,14 @@ class FreeformInput extends StatefulWidget {
 class _FreeformInputState extends State<FreeformInput> {
   bool _hasText = false;
 
+  HomeViewModel get vm => widget.viewModel;
+
   void _onChanged(String value) {
     final hasText = value.trim().isNotEmpty;
     if (hasText != _hasText) {
       setState(() => _hasText = hasText);
     }
-    widget.onChanged(value);
+    vm.freeformQuery.push(value);
   }
 
   @override
@@ -65,44 +66,68 @@ class _FreeformInputState extends State<FreeformInput> {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.smBorder,
-              boxShadow: _hasText
-                  ? [
-                      BoxShadow(
-                        color: AppColors.accent.withValues(alpha: 0.4),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+          // Send button — reacts to loading + generation source
+          LazxMultiBuilder2<bool, GenerationSource>(
+            data1: vm.isLoading,
+            data2: vm.generationSource,
+            builder: (context, loading, source) {
+              final isLoading = loading == true;
+              final isFreeformLoading =
+                  isLoading && source == GenerationSource.freeform;
+              final enabled = _hasText && !isLoading;
+
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: AppRadius.smBorder,
+                  boxShadow: enabled
+                      ? [
+                          BoxShadow(
+                            color: AppColors.accent.withValues(alpha: 0.4),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : [],
+                ),
+                child: Material(
+                  color: enabled
+                      ? AppColors.accent
+                      : AppColors.accent.withValues(alpha: 0.4),
+                  borderRadius: AppRadius.smBorder,
+                  child: InkWell(
+                    onTap: enabled
+                        ? () {
+                            HapticFeedback.mediumImpact();
+                            vm.onFreeformSend();
+                          }
+                        : null,
+                    borderRadius: AppRadius.smBorder,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: isFreeformLoading
+                            ? const SizedBox(
+                                width: _loaderSize,
+                                height: _loaderSize,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : Icon(
+                                Icons.arrow_forward_rounded,
+                                color: Colors.white.withValues(
+                                  alpha: enabled ? 1.0 : 0.6,
+                                ),
+                                size: 24,
+                              ),
                       ),
-                    ]
-                  : [],
-            ),
-            child: Material(
-              color: _hasText
-                  ? AppColors.accent
-                  : AppColors.accent.withValues(alpha: 0.4),
-              borderRadius: AppRadius.smBorder,
-              child: InkWell(
-                onTap: _hasText
-                    ? () {
-                        HapticFeedback.mediumImpact();
-                        widget.onSend();
-                      }
-                    : null,
-                borderRadius: AppRadius.smBorder,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    color:
-                        Colors.white.withValues(alpha: _hasText ? 1.0 : 0.6),
-                    size: 24,
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),

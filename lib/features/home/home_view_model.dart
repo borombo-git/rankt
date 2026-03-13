@@ -1,6 +1,11 @@
 import 'package:lazx/lazx.dart';
+import 'package:rankt/app.dart';
 import 'package:rankt/shared/models/category.dart';
+import 'package:rankt/shared/services/openai_service.dart';
 import 'package:rankt/shared/utils/logger.dart';
+
+/// Tracks which button triggered the current generation.
+enum GenerationSource { none, builder, freeform }
 
 /// A pre-built suggestion that populates the prompt builder fields.
 class SuggestedQuery {
@@ -17,11 +22,12 @@ class SuggestedQuery {
   });
 }
 
-class HomeViewModel extends LazxViewModel {
+class HomeViewModel extends LazxViewModel with LazxExecutor {
   final selectedCategory = LazxData<RankCategory>(RankCategory.general);
   final selectedCount = LazxData<int>(10);
   final criteria = LazxData<String>('');
   final freeformQuery = LazxData<String>('');
+  final generationSource = LazxData<GenerationSource>(GenerationSource.none);
 
   @override
   List<LazxDisposable> get props => [
@@ -29,6 +35,8 @@ class HomeViewModel extends LazxViewModel {
         selectedCount,
         criteria,
         freeformQuery,
+        generationSource,
+        ...executorProps,
       ];
 
   static const suggestedQueries = [
@@ -78,19 +86,41 @@ class HomeViewModel extends LazxViewModel {
     criteria.push(suggestion.criteria);
   }
 
-  /// Triggered by the "Generate" button — log only for now.
-  void onGenerate() {
+  /// Triggered by the "Generate" button — calls OpenAI with builder fields.
+  Future<void> onGenerate() async {
     final cat = selectedCategory.value;
     final count = selectedCount.value;
     final crit = criteria.value;
     AppLogger.home.info(
       'Generate tapped — $count ${cat.displayName}, criteria: "$crit"',
     );
+
+    generationSource.push(GenerationSource.builder);
+    final result = await execute(
+      () => OpenAiService.instance.generateFromBuilder(cat, count, crit),
+    );
+
+    if (result != null) {
+      historyManager.saveRanking(result);
+      AppLogger.home.info('Result: "${result.title}" — ${result.items.length} items');
+    }
+    generationSource.push(GenerationSource.none);
   }
 
-  /// Triggered by the freeform send button — log only for now.
-  void onFreeformSend() {
+  /// Triggered by the freeform send button — calls OpenAI with raw query.
+  Future<void> onFreeformSend() async {
     final query = freeformQuery.value;
     AppLogger.home.info('Freeform send — query: "$query"');
+
+    generationSource.push(GenerationSource.freeform);
+    final result = await execute(
+      () => OpenAiService.instance.generateFromFreeform(query),
+    );
+
+    if (result != null) {
+      historyManager.saveRanking(result);
+      AppLogger.home.info('Result: "${result.title}" — ${result.items.length} items');
+    }
+    generationSource.push(GenerationSource.none);
   }
 }

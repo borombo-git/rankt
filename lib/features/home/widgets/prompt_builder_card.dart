@@ -7,6 +7,9 @@ import 'package:rankt/features/home/home_view_model.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/theme/app_theme.dart';
 
+const _loaderSize = 24.0;
+const _loaderStroke = 2.5;
+
 class PromptBuilderCard extends StatefulWidget {
   final HomeViewModel viewModel;
 
@@ -104,11 +107,19 @@ class _PromptBuilderCardState extends State<PromptBuilderCard> {
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          // Generate button
-          LazxBuilder<String>(
-            data: vm.criteria,
-            builder: (context, criteria) {
-              final enabled = criteria != null && criteria.trim().isNotEmpty;
+          // Generate button — reacts to criteria, loading, and generation source
+          LazxMultiBuilder3<String, bool, GenerationSource>(
+            data1: vm.criteria,
+            data2: vm.isLoading,
+            data3: vm.generationSource,
+            builder: (context, criteria, loading, source) {
+              final isLoading = loading == true;
+              final isBuilderLoading =
+                  isLoading && source == GenerationSource.builder;
+              final hasCriteria =
+                  criteria != null && criteria.trim().isNotEmpty;
+              final enabled = hasCriteria && !isLoading;
+
               return SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -136,7 +147,16 @@ class _PromptBuilderCardState extends State<PromptBuilderCard> {
                       ),
                       elevation: 0,
                     ),
-                    child: Text('GENERATE ✨', style: AppTypography.button),
+                    child: isBuilderLoading
+                        ? const SizedBox(
+                            width: _loaderSize,
+                            height: _loaderSize,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: _loaderStroke,
+                            ),
+                          )
+                        : Text('GENERATE ✨', style: AppTypography.button),
                   ),
                 ),
               );

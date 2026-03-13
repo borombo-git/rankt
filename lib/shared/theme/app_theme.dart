@@ -20,6 +20,11 @@ abstract class AppColors {
   // Text
   static const textPrimary = Color(0xFF111827);
   static const textSecondary = Color(0xFF9CA3AF);
+
+  // Error
+  static const error = Color(0xFFDC2626);
+  static const errorBg = Color(0xFFFEF2F2);
+  static const errorBorder = Color(0xFFFCA5A5);
 }
 
 /// Rankt typography — Montserrat via Google Fonts

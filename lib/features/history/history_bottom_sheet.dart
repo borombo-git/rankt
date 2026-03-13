@@ -2,18 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:lazx/lazx.dart';
 import 'package:rankt/app.dart';
 import 'package:rankt/features/history/widgets/history_empty_state.dart';
+import 'package:rankt/features/history/widgets/history_ranking_card.dart';
 import 'package:rankt/shared/models/ranking.dart';
 import 'package:rankt/shared/theme/app_theme.dart';
 
 class HistoryBottomSheet extends StatelessWidget {
   const HistoryBottomSheet({super.key});
 
+  void _showClearAllDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Clear all rankings?'),
+        content: const Text(
+          'This will permanently delete all your saved rankings.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              historyManager.clearAll();
+              Navigator.pop(dialogContext);
+              Navigator.pop(context);
+            },
+            child: Text(
+              'Clear All',
+              style: TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Shows the history bottom sheet from the given [context].
   static void show(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.4),
       builder: (_) => const HistoryBottomSheet(),
     );
   }
@@ -47,20 +80,36 @@ class HistoryBottomSheet extends StatelessWidget {
                 ),
               ),
 
-              // Title
+              // Title row
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xl,
                   AppSpacing.xl,
-                  AppSpacing.xl,
+                  AppSpacing.lg,
                   AppSpacing.sm,
                 ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Ranking History 👑',
-                    style: AppTypography.h2,
-                  ),
+                child: LazxBuilder<List<Ranking>>(
+                  data: historyManager.rankings,
+                  builder: (context, rankings) {
+                    final hasRankings = rankings != null && rankings.isNotEmpty;
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Your Rankings', style: AppTypography.h2),
+                        if (hasRankings)
+                          TextButton(
+                            onPressed: () => _showClearAllDialog(context),
+                            child: Text(
+                              'Clear All',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.error,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ),
 
@@ -72,8 +121,21 @@ class HistoryBottomSheet extends StatelessWidget {
                     if (rankings == null || rankings.isEmpty) {
                       return const HistoryEmptyState();
                     }
-                    // TODO: populated history list
-                    return const SizedBox.shrink();
+                    return ListView.separated(
+                      controller: scrollController,
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                        AppSpacing.lg,
+                        MediaQuery.of(context).padding.bottom + AppSpacing.lg,
+                      ),
+                      itemCount: rankings.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, index) {
+                        return HistoryRankingCard(ranking: rankings[index]);
+                      },
+                    );
                   },
                 ),
               ),

@@ -5,10 +5,13 @@ import 'package:rankt/app.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/models/rank_item.dart';
 import 'package:rankt/shared/models/ranking.dart';
+import 'package:rankt/shared/services/openai_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
+
+  OpenAiService.initialize(dotenv.env['OPENAI_API_KEY'] ?? '');
 
   await Hive.initFlutter();
   Hive.registerAdapter(RankCategoryAdapter());
