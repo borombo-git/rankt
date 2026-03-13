@@ -73,7 +73,7 @@ abstract class AppTypography {
   // Button
   static TextStyle button = _base(
     size: 16,
-    weight: FontWeight.w700,
+    weight: FontWeight.w800,
     color: Colors.white,
   );
 
@@ -84,14 +84,13 @@ abstract class AppTypography {
     Color color = AppColors.textPrimary,
     FontStyle fontStyle = FontStyle.normal,
     double? height,
-  }) =>
-      _base(
-        size: size,
-        weight: weight,
-        color: color,
-        fontStyle: fontStyle,
-        height: height,
-      );
+  }) => _base(
+    size: size,
+    weight: weight,
+    color: color,
+    fontStyle: fontStyle,
+    height: height,
+  );
 }
 
 /// Rankt spacing constants
@@ -141,18 +140,18 @@ final appTheme = ThemeData(
 /// Rankt shadows
 abstract class AppShadows {
   static List<BoxShadow> get card => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.05),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ];
+    BoxShadow(
+      color: Colors.black.withValues(alpha: 0.05),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
 
   static List<BoxShadow> get primaryButton => [
-        BoxShadow(
-          color: AppColors.primaryDark.withValues(alpha: 0.35),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ];
+    BoxShadow(
+      color: AppColors.primaryDark.withValues(alpha: 0.35),
+      blurRadius: 16,
+      offset: const Offset(0, 6),
+    ),
+  ];
 }
