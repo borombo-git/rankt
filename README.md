@@ -22,7 +22,8 @@ A Flutter app that generates AI-powered rankings on any topic. Ask for the top 1
 
 ## 📲 Demo
 
-_Coming soon_
+https://github.com/user-attachments/assets/8a11cece-ea56-4146-a2a5-ca6755764cd0
+
 
 ## 🚀 Setup
 
