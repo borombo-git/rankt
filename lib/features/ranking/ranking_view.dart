@@ -18,8 +18,6 @@ class RankingView extends LazxView<RankingViewModel> {
 
   @override
   Widget build(BuildContext context, RankingViewModel viewModel) {
-    final ranking = viewModel.ranking;
-
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -30,55 +28,62 @@ class RankingView extends LazxView<RankingViewModel> {
               onShare: viewModel.onShare,
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category tag
-                    SlideIn(
-                      direction: SlideDirection.up,
-                      child: _CategoryTag(
-                        categoryName: ranking.category.displayName,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
+              child: LazxBuilder<Ranking?>(
+                data: viewModel.currentRanking,
+                builder: (context, ranking) {
+                  if (ranking == null) return const SizedBox.shrink();
 
-                    // Title
-                    SlideIn(
-                      direction: SlideDirection.up,
-                      delay: const Duration(milliseconds: 100),
-                      child: _RankingTitle(title: ranking.title),
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.lg,
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-
-                    // Ranked items
-                    ...List.generate(ranking.items.length, (i) {
-                      return Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: SlideIn(
-                          direction: SlideDirection.right,
-                          delay: Duration(milliseconds: 200 + i * 80),
-                          hapticOnComplete: true,
-                          child: RankCard(
-                            item: ranking.items[i],
-                            category: ranking.category,
-                            onTap: () => ItemDetailBottomSheet.show(
-                              context,
-                              item: ranking.items[i],
-                              category: ranking.category,
-                            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Category tag
+                        SlideIn(
+                          direction: SlideDirection.up,
+                          child: _CategoryTag(
+                            categoryName: ranking.category.displayName,
                           ),
                         ),
-                      );
-                    }),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                ),
+                        const SizedBox(height: AppSpacing.md),
+
+                        // Title
+                        SlideIn(
+                          direction: SlideDirection.up,
+                          delay: const Duration(milliseconds: 100),
+                          child: _RankingTitle(title: ranking.title),
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+
+                        // Ranked items
+                        ...List.generate(ranking.items.length, (i) {
+                          return Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.md),
+                            child: SlideIn(
+                              direction: SlideDirection.right,
+                              delay: Duration(milliseconds: 200 + i * 80),
+                              hapticOnComplete: true,
+                              child: RankCard(
+                                item: ranking.items[i],
+                                category: ranking.category,
+                                onTap: () => ItemDetailBottomSheet.show(
+                                  context,
+                                  item: ranking.items[i],
+                                  category: ranking.category,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ],

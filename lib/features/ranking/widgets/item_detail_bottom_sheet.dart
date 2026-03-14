@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/models/rank_item.dart';
@@ -69,7 +70,7 @@ class ItemDetailBottomSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildImageArea(),
+                      _buildImageArea(context),
                       const SizedBox(height: AppSpacing.lg),
                       _buildTitleRow(),
                       _buildMetadataPills(),
@@ -91,30 +92,31 @@ class ItemDetailBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildImageArea() {
+  Widget _buildImageArea(BuildContext context) {
+    final hasImage = item.imageUrl != null;
+    final heroTag = 'item-image-${item.rank}-${item.name}';
+
     return ClipRRect(
       borderRadius: AppRadius.lgBorder,
       child: Stack(
         children: [
-          Container(
-            height: 200,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColors.surfaceLight,
-                  AppColors.primary.withValues(alpha: 0.15),
-                ],
+          if (hasImage)
+            GestureDetector(
+              onTap: () => _openFullScreenImage(context, heroTag),
+              child: Hero(
+                tag: heroTag,
+                child: CachedNetworkImage(
+                  imageUrl: item.imageUrl!,
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => _buildImagePlaceholder(),
+                  errorWidget: (_, __, ___) => _buildImagePlaceholder(),
+                ),
               ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              category.emoji,
-              style: const TextStyle(fontSize: 48),
-            ),
-          ),
+            )
+          else
+            _buildImagePlaceholder(),
           Positioned(
             left: AppSpacing.md,
             bottom: AppSpacing.md,
@@ -138,6 +140,47 @@ class ItemDetailBottomSheet extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openFullScreenImage(BuildContext context, String heroTag) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierDismissible: true,
+        barrierColor: Colors.black.withValues(alpha: 0.85),
+        pageBuilder: (_, __, ___) => _FullScreenImage(
+          imageUrl: item.imageUrl!,
+          heroTag: heroTag,
+        ),
+        transitionDuration: const Duration(milliseconds: 300),
+        reverseTransitionDuration: const Duration(milliseconds: 250),
+        transitionsBuilder: (_, animation, __, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      height: 200,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.surfaceLight,
+            AppColors.primary.withValues(alpha: 0.15),
+          ],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        category.emoji,
+        style: const TextStyle(fontSize: 48),
       ),
     );
   }
@@ -303,6 +346,32 @@ class ItemDetailBottomSheet extends StatelessWidget {
       default:
         return Icons.info_outline_rounded;
     }
+  }
+}
+
+class _FullScreenImage extends StatelessWidget {
+  final String imageUrl;
+  final String heroTag;
+
+  const _FullScreenImage({required this.imageUrl, required this.heroTag});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
+          child: Hero(
+            tag: heroTag,
+            child: CachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

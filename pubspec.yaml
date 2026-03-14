@@ -38,6 +38,8 @@ dependencies:
   hive_flutter: ^1.1.0
   dart_openai: ^6.1.1
   url_launcher: ^6.2.5
+  http: ^1.2.1
+  cached_network_image: ^3.4.1
   lazx:
     git:
       url: https://github.com/borombo-git/lazx

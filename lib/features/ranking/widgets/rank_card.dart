@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/models/rank_item.dart';
@@ -45,7 +46,7 @@ class RankCard extends StatelessWidget {
                         children: [
                           _buildRankNumber(),
                           const SizedBox(width: AppSpacing.md),
-                          _buildImageFallback(),
+                          _buildImage(),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(child: _buildTextColumn()),
                         ],
@@ -78,6 +79,23 @@ class RankCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _buildImage() {
+    if (item.imageUrl != null) {
+      return ClipRRect(
+        borderRadius: AppRadius.smBorder,
+        child: CachedNetworkImage(
+          imageUrl: item.imageUrl!,
+          width: 72,
+          height: 72,
+          fit: BoxFit.cover,
+          placeholder: (_, __) => _buildImageFallback(),
+          errorWidget: (_, __, ___) => _buildImageFallback(),
+        ),
+      );
+    }
+    return _buildImageFallback();
   }
 
   Widget _buildImageFallback() {

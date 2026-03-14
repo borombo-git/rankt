@@ -5,6 +5,7 @@ import 'package:rankt/app.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/models/rank_item.dart';
 import 'package:rankt/shared/models/ranking.dart';
+import 'package:rankt/shared/services/image_resolver.dart';
 import 'package:rankt/shared/services/openai_service.dart';
 
 Future<void> main() async {
@@ -12,6 +13,12 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
 
   OpenAiService.initialize(dotenv.env['OPENAI_API_KEY'] ?? '');
+
+  ImageResolver.initialize(
+    tmdbApiKey: dotenv.env['TMDB_API_KEY'] ?? '',
+    rawgApiKey: dotenv.env['RAWG_API_KEY'] ?? '',
+    unsplashAccessKey: dotenv.env['UNSPLASH_ACCESS_KEY'] ?? '',
+  );
 
   await Hive.initFlutter();
   Hive.registerAdapter(RankCategoryAdapter());
