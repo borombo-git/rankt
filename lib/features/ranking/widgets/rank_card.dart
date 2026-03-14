@@ -122,7 +122,7 @@ class RankCard extends StatelessWidget {
   }
 
   Widget _buildTextColumn() {
-    final metadataValue = _primaryMetadata;
+    final metadataValue = item.primaryMetadata(category);
     final hasRating = item.rating != null;
     final hasMetadata = metadataValue != null;
     final showMetadataRow = hasRating || hasMetadata;
@@ -198,24 +198,4 @@ class RankCard extends StatelessWidget {
     );
   }
 
-  /// Picks the most relevant metadata value based on category.
-  String? get _primaryMetadata {
-    final meta = item.metadata;
-    if (meta.isEmpty) return null;
-
-    switch (category) {
-      case RankCategory.movies:
-      case RankCategory.games:
-      case RankCategory.songs:
-        return meta['year'] ?? meta['author'] ?? meta.values.first;
-      case RankCategory.books:
-        return meta['year'] ?? meta['author'] ?? meta.values.first;
-      case RankCategory.restaurants:
-        return meta['cuisine'] ?? meta.values.first;
-      case RankCategory.places:
-        return meta['country'] ?? meta.values.first;
-      case RankCategory.general:
-        return meta.values.first;
-    }
-  }
 }

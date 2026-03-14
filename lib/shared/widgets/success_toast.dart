@@ -44,10 +44,6 @@ class _SuccessToastWidgetState extends State<_SuccessToastWidget>
   late final Animation<Offset> _slideAnimation;
   late final Animation<double> _fadeAnimation;
 
-  static const _successBg = Color(0xFFF0FDF4);
-  static const _successBorder = Color(0xFF86EFAC);
-  static const _successText = Color(0xFF16A34A);
-
   @override
   void initState() {
     super.initState();
@@ -98,12 +94,12 @@ class _SuccessToastWidgetState extends State<_SuccessToastWidget>
                 vertical: AppSpacing.md,
               ),
               decoration: BoxDecoration(
-                color: _successBg,
+                color: AppColors.successBg,
                 borderRadius: AppRadius.mdBorder,
-                border: Border.all(color: _successBorder),
+                border: Border.all(color: AppColors.successBorder),
                 boxShadow: [
                   BoxShadow(
-                    color: _successText.withValues(alpha: 0.15),
+                    color: AppColors.success.withValues(alpha: 0.15),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
@@ -123,14 +119,14 @@ class _SuccessToastWidgetState extends State<_SuccessToastWidget>
                           style: AppTypography.custom(
                             size: 14,
                             weight: FontWeight.w700,
-                            color: _successText,
+                            color: AppColors.success,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           widget.message,
                           style: AppTypography.bodySmall.copyWith(
-                            color: _successText.withValues(alpha: 0.8),
+                            color: AppColors.success.withValues(alpha: 0.8),
                           ),
                         ),
                       ],

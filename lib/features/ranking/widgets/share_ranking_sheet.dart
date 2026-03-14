@@ -40,8 +40,11 @@ class _ShareRankingSheetState extends State<ShareRankingSheet> {
   bool _isProcessing = false;
 
   Future<Uint8List> _captureImage() async {
-    final boundary = _repaintKey.currentContext!.findRenderObject()
-        as RenderRepaintBoundary;
+    final boundary = _repaintKey.currentContext?.findRenderObject()
+        as RenderRepaintBoundary?;
+    if (boundary == null) {
+      throw StateError('RepaintBoundary not found — cannot capture image');
+    }
     final image = await boundary.toImage(pixelRatio: 3.0);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     return byteData!.buffer.asUint8List();

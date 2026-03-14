@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/models/rank_item.dart';
+import 'package:rankt/features/ranking/widgets/full_screen_image.dart';
 import 'package:rankt/shared/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -102,7 +103,11 @@ class ItemDetailBottomSheet extends StatelessWidget {
         children: [
           if (hasImage)
             GestureDetector(
-              onTap: () => _openFullScreenImage(context, heroTag),
+              onTap: () => FullScreenImage.show(
+                context,
+                imageUrl: item.imageUrl!,
+                heroTag: heroTag,
+              ),
               child: Hero(
                 tag: heroTag,
                 child: CachedNetworkImage(
@@ -140,25 +145,6 @@ class ItemDetailBottomSheet extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  void _openFullScreenImage(BuildContext context, String heroTag) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierDismissible: true,
-        barrierColor: Colors.black.withValues(alpha: 0.85),
-        pageBuilder: (_, __, ___) => _FullScreenImage(
-          imageUrl: item.imageUrl!,
-          heroTag: heroTag,
-        ),
-        transitionDuration: const Duration(milliseconds: 300),
-        reverseTransitionDuration: const Duration(milliseconds: 250),
-        transitionsBuilder: (_, animation, __, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
       ),
     );
   }
@@ -346,32 +332,6 @@ class ItemDetailBottomSheet extends StatelessWidget {
       default:
         return Icons.info_outline_rounded;
     }
-  }
-}
-
-class _FullScreenImage extends StatelessWidget {
-  final String imageUrl;
-  final String heroTag;
-
-  const _FullScreenImage({required this.imageUrl, required this.heroTag});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.of(context).pop(),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(
-          child: Hero(
-            tag: heroTag,
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

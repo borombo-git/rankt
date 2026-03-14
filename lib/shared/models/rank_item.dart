@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import 'package:rankt/shared/models/category.dart';
 
 part 'rank_item.g.dart';
 
@@ -60,5 +61,24 @@ class RankItem extends HiveObject {
       tags: tags ?? this.tags,
       metadata: metadata ?? this.metadata,
     );
+  }
+
+  /// Picks the most relevant metadata value based on category.
+  String? primaryMetadata(RankCategory category) {
+    if (metadata.isEmpty) return null;
+
+    switch (category) {
+      case RankCategory.movies:
+      case RankCategory.games:
+      case RankCategory.songs:
+      case RankCategory.books:
+        return metadata['year'] ?? metadata['author'] ?? metadata.values.first;
+      case RankCategory.restaurants:
+        return metadata['cuisine'] ?? metadata.values.first;
+      case RankCategory.places:
+        return metadata['country'] ?? metadata.values.first;
+      case RankCategory.general:
+        return metadata.values.first;
+    }
   }
 }

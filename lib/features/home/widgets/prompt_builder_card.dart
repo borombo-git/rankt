@@ -6,6 +6,7 @@ import 'package:lazx/lazx.dart';
 import 'package:rankt/features/home/home_view_model.dart';
 import 'package:rankt/shared/models/category.dart';
 import 'package:rankt/shared/theme/app_theme.dart';
+import 'package:rankt/shared/widgets/styled_dropdown.dart';
 
 const _loaderSize = 24.0;
 const _loaderStroke = 2.5;
@@ -184,7 +185,7 @@ class _PromptBuilderCardState extends State<PromptBuilderCard> {
           // Count dropdown
           LazxBuilder<int>(
             data: vm.selectedCount,
-            builder: (context, count) => _StyledDropdown<int>(
+            builder: (context, count) => StyledDropdown<int>(
               value: count!,
               items: const [5, 10, 15, 20],
               labelBuilder: (v) => v.toString(),
@@ -197,7 +198,7 @@ class _PromptBuilderCardState extends State<PromptBuilderCard> {
           Expanded(
             child: LazxBuilder<RankCategory>(
               data: vm.selectedCategory,
-              builder: (context, category) => _StyledDropdown<RankCategory>(
+              builder: (context, category) => StyledDropdown<RankCategory>(
                 value: category!,
                 items: RankCategory.values,
                 labelBuilder: (v) => v.label,
@@ -207,86 +208,6 @@ class _PromptBuilderCardState extends State<PromptBuilderCard> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Reusable styled dropdown matching the Rankt design.
-class _StyledDropdown<T> extends StatelessWidget {
-  final T value;
-  final List<T> items;
-  final String Function(T) labelBuilder;
-  final ValueChanged<T?> onChanged;
-  final bool isExpanded;
-
-  const _StyledDropdown({
-    required this.value,
-    required this.items,
-    required this.labelBuilder,
-    required this.onChanged,
-    this.isExpanded = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: AppRadius.smBorder,
-        border: Border.all(color: AppColors.borderLight),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          isDense: true,
-          isExpanded: isExpanded,
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 20,
-            color: AppColors.primary,
-          ),
-          style: AppTypography.custom(
-            size: 16,
-            weight: FontWeight.w800,
-            color: AppColors.primary,
-          ),
-          dropdownColor: Colors.white,
-          alignment: AlignmentDirectional.centerStart,
-          selectedItemBuilder: (context) => items
-              .map(
-                (item) => Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      labelBuilder(item),
-                      style: AppTypography.custom(
-                        size: 16,
-                        weight: FontWeight.w800,
-                        color: AppColors.primary,
-                        height: 1.0,
-                      ),
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-          items: items
-              .map(
-                (item) => DropdownMenuItem<T>(
-                  value: item,
-                  child: Text(labelBuilder(item)),
-                ),
-              )
-              .toList(),
-          onChanged: onChanged,
-        ),
       ),
     );
   }

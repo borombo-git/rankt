@@ -65,7 +65,9 @@ class RankingView extends LazxView<RankingViewModel> {
 
                         // Ranked items
                         ...List.generate(ranking.items.length, (i) {
+                          final item = ranking.items[i];
                           return Padding(
+                            key: ValueKey(item.rank),
                             padding:
                                 const EdgeInsets.only(bottom: AppSpacing.md),
                             child: SlideIn(
@@ -73,11 +75,11 @@ class RankingView extends LazxView<RankingViewModel> {
                               delay: Duration(milliseconds: 200 + i * 80),
                               hapticOnComplete: true,
                               child: RankCard(
-                                item: ranking.items[i],
+                                item: item,
                                 category: ranking.category,
                                 onTap: () => ItemDetailBottomSheet.show(
                                   context,
-                                  item: ranking.items[i],
+                                  item: item,
                                   category: ranking.category,
                                 ),
                               ),

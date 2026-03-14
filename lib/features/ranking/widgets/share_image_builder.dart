@@ -164,29 +164,9 @@ class _ShareRankRow extends StatelessWidget {
 
   bool get _isTop3 => item.rank <= 3;
 
-  String? get _primaryMetadata {
-    final meta = item.metadata;
-    if (meta.isEmpty) return null;
-
-    switch (category) {
-      case RankCategory.movies:
-      case RankCategory.games:
-      case RankCategory.songs:
-        return meta['year'] ?? meta['author'] ?? meta.values.first;
-      case RankCategory.books:
-        return meta['year'] ?? meta['author'] ?? meta.values.first;
-      case RankCategory.restaurants:
-        return meta['cuisine'] ?? meta.values.first;
-      case RankCategory.places:
-        return meta['country'] ?? meta.values.first;
-      case RankCategory.general:
-        return meta.values.first;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final metadataValue = _primaryMetadata;
+    final metadataValue = item.primaryMetadata(category);
     final hasRating = item.rating != null;
     final hasMetadata = metadataValue != null;
     final metadataParts = <String>[];

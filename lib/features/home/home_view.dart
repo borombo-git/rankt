@@ -24,9 +24,11 @@ class HomeView extends LazxView<HomeViewModel> {
       resultData: viewModel.lastResult,
       child: _ErrorListener(
         errorData: viewModel.error,
-        child: Scaffold(
-          body: SafeArea(
-            child: SingleChildScrollView(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Scaffold(
+            body: SafeArea(
+              child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -74,6 +76,7 @@ class HomeView extends LazxView<HomeViewModel> {
                   FreeformInput(viewModel: viewModel),
                   const SizedBox(height: AppSpacing.xxxl),
                 ],
+              ),
               ),
             ),
           ),
