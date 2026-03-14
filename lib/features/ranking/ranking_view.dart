@@ -4,6 +4,7 @@ import 'package:rankt/features/ranking/ranking_view_model.dart';
 import 'package:rankt/features/ranking/widgets/item_detail_bottom_sheet.dart';
 import 'package:rankt/features/ranking/widgets/rank_card.dart';
 import 'package:rankt/features/ranking/widgets/ranking_top_bar.dart';
+import 'package:rankt/features/ranking/widgets/share_ranking_sheet.dart';
 import 'package:rankt/shared/models/ranking.dart';
 import 'package:rankt/shared/theme/app_theme.dart';
 import 'package:rankt/shared/widgets/slide_in.dart';
@@ -25,7 +26,11 @@ class RankingView extends LazxView<RankingViewModel> {
             const SizedBox(height: AppSpacing.sm),
             RankingTopBar(
               onBack: () => Navigator.pop(context),
-              onShare: viewModel.onShare,
+              onShare: () {
+                final ranking = viewModel.currentRanking.value;
+                if (ranking == null) return;
+                ShareRankingSheet.show(context, ranking: ranking);
+              },
             ),
             Expanded(
               child: LazxBuilder<Ranking?>(

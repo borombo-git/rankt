@@ -16,4 +16,5 @@ class AppLogger {
   static const image = AppLogger('IMAGE', '🖼️');
   static const history = AppLogger('HISTORY', '💾');
   static const ranking = AppLogger('RANKING', '🏆');
+  static const share = AppLogger('SHARE', '📤');
 }
